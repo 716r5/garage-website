@@ -10,6 +10,8 @@ import LoadingSpinner from "../../components/loadingSpinner/LoadingSpinner";
 import { Link } from "react-router-dom";
 import CountUp from "../../components/CountUp/CountUp";
 import { motion } from "framer-motion";
+import aboutusImg from "../../img/aboutus.jpg";
+
 
 const CircuitArrowForward = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -39,6 +41,7 @@ const staggerWrap = {
   },
 };
 
+
 const Home = () => {
   const [authStatus, setAuthStatus] = useState(
     () => localStorage.getItem("authStatus") || "loggedOut"
@@ -62,6 +65,41 @@ const Home = () => {
       setShowWarning(true);
     }
   }, [authStatus]);
+
+  useEffect(() => {
+    const options = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+
+    let fadeupCallback = (entries) => {
+      entries.forEach((entry) => {
+        let container = entry.target;
+        container.classList.add("not-fading-up");
+
+        if (entry.isIntersecting) {
+          container.classList.add("fading-up");
+          return;
+        }
+
+        if (entry.boundingClientRect.top > 0) {
+          container.classList.remove("fading-up");
+        }
+      });
+    };
+
+    let fadeupObserver = new IntersectionObserver(fadeupCallback, options);
+
+    document.querySelectorAll(".fadeup").forEach((fadeup) => {
+      fadeupObserver.observe(fadeup);
+    });
+
+    
+    return () => {
+      fadeupObserver.disconnect();
+    };
+  }, [data, eventData, ambassadorData]); 
 
   const handleExpiredLogout = () => {
     setShowWarning(false);
@@ -151,25 +189,24 @@ const Home = () => {
           <div className={styles["content-wrapper"]}>
 
             {data?.about && (
-              <motion.section
-                className={styles["about-section"]}
-                variants={revealUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={viewportOnce}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              >
+              <section
+                className={styles["about-section"]}>
+                
+                
                 <div className={styles["about-content"]}>
+                  <div className={styles["about-image-wrapper"]}>
+                   <img src={aboutusImg} alt="About Garage@EEE" className={`${styles["about-image"]} fadeup`} />
+                  </div>
                   <div className={styles["about-text-wrapper"]}>
-                    <Typography variant="smallHeading" className={styles["about-title"]}>
+                    <Typography variant="smallHeading" className={`${styles["about-title"]} fadeup`}>
                       What is Garage@EEE?
                     </Typography>
-                    <Typography variant="body" className={styles["about-text"]}>
+                    <Typography variant="body" className={`${styles["about-text"]} fadeup`}>
                       {data.about}
                     </Typography>
                   </div>
                 </div>
-              </motion.section>
+              </section>
             )}
 
             <motion.div
